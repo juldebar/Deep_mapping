@@ -358,3 +358,13 @@ chmod +x init_db.sh
 
 L'image officielle postgis/postgis inclut curl et exécute tous les fichiers .sh et .sql placés dans /docker-entrypoint-initdb.d/ uniquement lorsque le volume pgdata est vide (premier démarrage).
 
+
+```
+docker compose down -v
+docker compose up --build -d
+```
+Check tables have been properly created :
+
+```
+docker exec -it deep_mapping_postgis psql -U deep_user -d reef_db -c "\dt"
+```
