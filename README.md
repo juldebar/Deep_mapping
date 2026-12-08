@@ -342,3 +342,11 @@ load_dot_env(file = ".env")
 ```
 docker compose up --build -d
 ```
+
+
+- Accéder à RStudio Server : http://localhost:8787 (Utilisateur : rstudio / Mot de passe : celui défini dans RSTUDIO_PASSWORD). Vos photos sont accessibles dans /data/photos et le code cloné dans /app.
+- Accéder à l'application Shiny : http://localhost:3838.
+- Initialiser les tables PostGIS depuis le conteneur :
+```
+docker exec -it deep_mapping_rstudio psql -h postgis-db -U deep_user -d reef_db -f /app/SQL/create_Reef_database.sql
+```
