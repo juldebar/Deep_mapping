@@ -336,3 +336,9 @@ library(dotenv)
 load_dot_env(file = ".env")
 ```
 
+# Docker
+
+## Construire l'image et démarrer tous les services
+```
+docker compose up --build -d
+```
