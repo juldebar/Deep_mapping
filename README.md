@@ -350,3 +350,11 @@ docker compose up --build -d
 ```
 docker exec -it deep_mapping_rstudio psql -h postgis-db -U deep_user -d reef_db -f /app/SQL/create_Reef_database.sql
 ```
+Change rights of init_db.sh file called by docker-compose.yml to create the database
+```
+chmod +x init_db.sh
+```
+
+
+L'image officielle postgis/postgis inclut curl et exécute tous les fichiers .sh et .sql placés dans /docker-entrypoint-initdb.d/ uniquement lorsque le volume pgdata est vide (premier démarrage).
+
