@@ -11,8 +11,8 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Optionnel : décommentez si vous avez extrait le script SQL en local pour l'initialisation
-      # - ./init.sql:/docker-entrypoint-initdb.d/01_init.sql
+      # Exécution automatique des scripts SQL au premier démarrage
+      - ./init_db.sh:/docker-entrypoint-initdb.d/01_init_db.sh
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 10s
@@ -36,9 +36,7 @@ services:
       PASSWORD: ${RSTUDIO_PASSWORD}
       ROOT: "TRUE"
     volumes:
-      # Montage de vos répertoires de photos et traces GPS
       - ${HOST_PHOTOS_DIR}:/data/photos
-      # Injection de la configuration BDD dynamique
       - ./credentials_databases.R:/app/R/credentials_databases.R
       - ./.env:/app/.env
 
@@ -55,7 +53,8 @@ services:
       - "3838:3838"
     env_file:
       - .env
-    command: ["R", "-e", "shiny::runApp('/app/shiny/app.R', host = '0.0.0.0', port = 3838)"]
+    # Lance app.R par défaut (modifiable via SHINY_APP dans .env si besoin)
+    command: ["R", "-e", "shiny::runApp(paste0('/app/shiny/', Sys.getenv('SHINY_APP', 'app.R')), host = '0.0.0.0', port = 3838)"]
     volumes:
       - ${HOST_PHOTOS_DIR}:/data/photos
       - ./credentials_databases.R:/app/R/credentials_databases.R
