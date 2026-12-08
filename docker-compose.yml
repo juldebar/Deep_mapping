@@ -1,0 +1,65 @@
+services:
+  postgis-db:
+    image: postgis/postgis:15-3.4
+    container_name: deep_mapping_postgis
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Optionnel : décommentez si vous avez extrait le script SQL en local pour l'initialisation
+      # - ./init.sql:/docker-entrypoint-initdb.d/01_init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  deep-mapping-rstudio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: deep_mapping_rstudio
+    restart: unless-stopped
+    depends_on:
+      postgis-db:
+        condition: service_healthy
+    ports:
+      - "8787:8787"
+    env_file:
+      - .env
+    environment:
+      PASSWORD: ${RSTUDIO_PASSWORD}
+      ROOT: "TRUE"
+    volumes:
+      # Montage de vos répertoires de photos et traces GPS
+      - ${HOST_PHOTOS_DIR}:/data/photos
+      # Injection de la configuration BDD dynamique
+      - ./credentials_databases.R:/app/R/credentials_databases.R
+      - ./.env:/app/.env
+
+  deep-mapping-shiny:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: deep_mapping_shiny
+    restart: unless-stopped
+    depends_on:
+      postgis-db:
+        condition: service_healthy
+    ports:
+      - "3838:3838"
+    env_file:
+      - .env
+    command: ["R", "-e", "shiny::runApp('/app/shiny/app.R', host = '0.0.0.0', port = 3838)"]
+    volumes:
+      - ${HOST_PHOTOS_DIR}:/data/photos
+      - ./credentials_databases.R:/app/R/credentials_databases.R
+      - ./.env:/app/.env
+
+volumes:
+  pgdata:
